@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI-901 Animated Deck</title>
+<style>
+:root{--bg:#f6f9fd;--fg:#14233a;--mut:#5b6b7f;--card:#fff;--acc:#0078d4;--gold:#e8a600;--good:#1e8f4e;--bad:#c62828;--line:#d3deec;--tint:#e8f1fb;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a2e;--fg:#e8f0fa;--mut:#9fb3cc;--card:#13294a;--acc:#4aa3f0;--gold:#ffb900;--good:#4cd388;--bad:#ff7b72;--line:#27456e;--tint:#183560;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1a2e;--fg:#e8f0fa;--mut:#9fb3cc;--card:#13294a;--acc:#4aa3f0;--gold:#ffb900;--good:#4cd388;--bad:#ff7b72;--line:#27456e;--tint:#183560;color-scheme:dark}
+html,body{height:100%;margin:0}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 Calibri,"Segoe UI",system-ui,sans-serif;overflow:hidden;position:relative}
+.s{position:absolute;inset:0;display:none;padding:16px 22px 70px;overflow:auto}
+.s.act{display:block}
+h2{font:700 28px Cambria,Georgia,serif;margin:0 0 6px;color:var(--fg)}
+h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:12px 0 2px}
+p{margin:0 0 4px;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;margin-top:8px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.lbl{font-size:12px;color:var(--mut);margin:6px 0 4px;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--tint);color:var(--fg);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}
+.nav .ct{min-width:64px;text-align:center;color:var(--mut);font-size:14px}
+.opt{display:block;width:100%;margin:5px 0;text-align:left}
+.opt.ok{background:var(--good);color:#fff;animation:pop .4s}
+.opt.no{background:var(--bad);color:#fff;animation:shake .4s}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.chip{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.title{display:flex;flex-direction:column;justify-content:center;min-height:100%;text-align:left;background:linear-gradient(120deg,#0b1f3a,#0b3d7a,#0b1f3a);background-size:200% 200%;animation:bg 8s ease infinite;margin:-16px -22px -70px;padding:24px 8vw;color:#fff}
+.title h1{font:700 clamp(44px,12vw,92px) Cambria,Georgia,serif;margin:0;color:#ffb900}
+.title h2{color:#fff;font-size:clamp(22px,5vw,36px)}
+.title .chip{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.on .fl{animation:float 3s ease-in-out infinite}
+@keyframes bg{50%{background-position:100% 50%}}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes lit{from{opacity:.3}to{opacity:1;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}}
+@keyframes grow{from{width:0}to{width:var(--w)}}
+@keyframes wave{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}
+@keyframes ring{from{transform:scale(.4);opacity:.8}to{transform:scale(1.6);opacity:0}}
+@keyframes hl{0%,100%{background:transparent}30%,70%{background:var(--gold);color:#000}}
+@keyframes mv{0%{left:0;opacity:0}10%,90%{opacity:1}100%{left:calc(100% - 12px);opacity:0}}
+@keyframes mvb{0%,55%{left:0;opacity:1}100%{left:calc(100% - 12px);opacity:1}}
+@keyframes scan{from{transform:translateY(0)}to{transform:translateY(214px)}}
+@keyframes draw{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes fade{to{opacity:1}}
+@keyframes type{from{width:0}to{width:100%}}
+.on .in{opacity:0;animation:in .5s forwards;animation-delay:calc(var(--i,0)*.35s + var(--b,0s))}
+.tc{display:inline-block;text-align:center;margin:0 3px}
+.tok{background:var(--acc);color:#fff;border-radius:6px;padding:3px 10px;display:inline-block}
+.vec{font:11px monospace;color:var(--mut);margin-top:3px}
+.pb{display:flex;align-items:center;gap:8px;margin:4px 0}.pb span{width:56px;font-size:14px}.pb b{width:40px;font-size:13px}
+.pb u{flex:1;background:var(--tint);border-radius:6px;height:16px;text-decoration:none;display:block}
+.pb i{display:block;height:100%;width:0;background:var(--acc);border-radius:6px;transition:width .4s}
+.on .pa i{animation:grow 1s forwards;animation-delay:3.8s}
+.pb.off{opacity:.3}
+.nd{display:inline-block;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;opacity:.3}
+.on .nd{animation:lit .5s forwards;animation-delay:calc(var(--i)*.8s)}
+.ar{color:var(--mut);margin:0 4px}
+.bad{color:var(--bad);font-weight:700}.good{color:var(--good);font-weight:700}
+.ans{opacity:0}.on .ans{animation:fade .5s forwards;animation-delay:calc(var(--i)*.8s + .4s)}
+.trk{position:relative;height:30px;background:var(--tint);border-radius:8px;margin:4px 0 10px;overflow:hidden}
+.dt{position:absolute;top:9px;left:0;width:12px;height:12px;border-radius:50%;background:var(--acc);opacity:0}
+.on .dt{animation:mv var(--du,4s) linear infinite;animation-delay:var(--dl,0s)}
+.on .bt .dt{animation:mvb 6s linear infinite;animation-delay:var(--dl);top:var(--y)}
+.res{border:2px solid var(--gold)}
+.w{position:relative;padding:2px 3px;border-radius:4px}
+.sent-box{line-height:2.8;font-size:20px;margin-top:10px}
+.w::after{position:absolute;top:-1.5em;left:0;font-size:11px;line-height:1.3;background:var(--acc);color:#fff;padding:0 5px;border-radius:3px;white-space:nowrap;display:none}
+[data-mode=kw] .kw,[data-mode=ent] .ent,[data-mode=sent] .st{outline:2px solid var(--acc);animation:pop .5s both}
+[data-mode=kw] .kw::after{display:block;content:"keyword"}
+[data-mode=ent] .ent::after{display:block;content:attr(data-e)}
+[data-mode=sent] .st::after{display:block;content:attr(data-s)}
+[data-mode=sent] .pos{outline-color:var(--good)}[data-mode=sent] .pos::after{background:var(--good)}
+[data-mode=sent] .neg{outline-color:var(--bad)}[data-mode=sent] .neg::after{background:var(--bad)}
+.tabs button.a{background:var(--acc);color:#fff}
+.sum{display:none;overflow:hidden;white-space:nowrap;font-weight:700;color:var(--good)}
+[data-mode=sum] .sum{display:block;animation:type 1.6s steps(26) both;width:max-content}
+.wv i{display:inline-block;width:6px;height:34px;margin:0 2px;background:var(--acc);border-radius:3px;transform:scaleY(.2)}
+.on .wv i{animation:wave 1s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+.wd{opacity:0}.on .wd{animation:fade .3s forwards;animation-delay:calc(var(--i)*.55s + .6s)}
+.on .th{animation:hl 1.2s;animation-delay:calc(var(--i)*.6s + .3s)}
+.spk{position:relative;display:inline-block;width:44px;height:44px;font-size:26px;text-align:center}
+.spk::before{content:"";position:absolute;inset:0;border:2px solid var(--acc);border-radius:50%;opacity:0}
+.on .spk::before{animation:ring 1.4s infinite}
+.bb{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.on .bb{animation:draw .6s forwards;animation-delay:var(--d)}
+.bl{opacity:0;font:700 10px sans-serif;fill:#fff}.on .bl{animation:fade .3s forwards;animation-delay:calc(var(--d) + .4s)}
+.scanl{opacity:0}.on .scanl{opacity:1;animation:scan 3s ease-in-out forwards}
+.rc{position:relative;background:#fffdf5;color:#222;font:14px/1.7 monospace;padding:12px 16px;border-radius:6px;border:1px solid var(--line)}
+.rc div{display:flex;justify-content:space-between}
+.rc .f{outline:2px solid transparent}
+.on .rc .f{animation:box .01s forwards;animation-delay:var(--d)}
+@keyframes box{to{outline-color:var(--gold);background:rgba(255,185,0,.25)}}
+.rscan{position:absolute;left:0;right:0;height:3px;background:var(--gold);top:0;box-shadow:0 0 10px var(--gold);opacity:0}
+.on .rscan{opacity:1;animation:rs 3s ease-in-out forwards}
+@keyframes rs{to{top:calc(100% - 3px)}}
+.js{font:13px/1.6 monospace;background:#0b1f3a;color:#9fe6b0;border-radius:8px;padding:10px 12px;margin-top:10px}
+.js div{opacity:0}.on .js div{animation:fade .3s forwards;animation-delay:var(--d)}
+.stp{display:flex;gap:10px;align-items:center;margin:6px 0;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);opacity:.35;transition:.3s}
+.stp.lit{opacity:1;border-color:var(--acc)}.stp.done{opacity:1;border-color:var(--good)}.stp.stop{opacity:1;border-color:var(--bad)}
+.ck{opacity:0}.on .ck{animation:in .5s forwards;animation-delay:calc(var(--i)*.5s)}
+#thm{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:6;padding:2px 8px}
+
+.s.act{animation:slidein .35s}
+@keyframes slidein{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.title{position:relative;overflow:hidden}
+.pt{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;background:rgba(255,185,0,.5);animation:rise 6s linear infinite}
+@keyframes rise{to{transform:translateY(-110vh);opacity:0}}
+.cf{position:fixed;top:-14px;width:8px;height:12px;z-index:9;animation:fall 2s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.more{margin:2px 0 0 18px;padding:0;font-size:14px}.more li{margin:2px 0}
+.dd{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--line);margin:3px;transition:all .3s}.dd.ap{background:var(--good);transform:scale(1.15)}.dd.rj{background:var(--bad)}
+.rd{position:relative;padding:0 4px}.rd::after{content:"";position:absolute;left:0;top:10%;height:80%;width:100%;background:#111;transform:scaleX(0);transform-origin:left;border-radius:3px}
+.on .rd::after{animation:cov .6s forwards;animation-delay:calc(var(--i,0)*.8s + 1s)}@keyframes cov{to{transform:scaleX(1)}}
+.rd s{position:absolute;left:0;top:-1.3em;font-size:10px;text-decoration:none;background:var(--gold);color:#000;padding:0 3px;border-radius:3px;opacity:0}
+.on .rd s{animation:fade .3s forwards;animation-delay:calc(var(--i,0)*.8s + .4s)}
+.flt{position:relative;height:124px;overflow:hidden}.shd{position:absolute;left:50%;top:34px;font-size:44px;transform:translateX(-50%);z-index:2}
+.pr{position:absolute;left:0;white-space:nowrap;background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+.on .pass{animation:passk 3.2s ease-in forwards;animation-delay:var(--dl,0s)}.on .blk{animation:blkk 3.2s ease-in forwards}
+@keyframes passk{to{left:55%}}
+@keyframes blkk{0%{left:0}45%{left:20%}55%{left:20%;background:var(--bad);color:#fff;transform:translateX(-6px)}65%{transform:translateX(6px)}100%{left:20%;background:var(--bad);color:#fff;opacity:.5}}
+.tk{display:inline-block;margin:2px;padding:2px 8px;border-radius:6px;background:var(--acc);color:#fff;transition:.3s}.tk.gone{background:var(--line);color:var(--mut);text-decoration:line-through;opacity:.6}
+.meter{height:10px;background:var(--tint);border-radius:6px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.ed{stroke:var(--acc);stroke-opacity:.5;stroke-width:1.2;stroke-dasharray:4 6}.on .ed{animation:dash var(--sp,1.2s) linear infinite}@keyframes dash{to{stroke-dashoffset:-20}}
+.nn{fill:var(--card);stroke:var(--acc);stroke-width:2}.on .nn{animation:glow 1.2s ease-in-out infinite}@keyframes glow{50%{fill:var(--acc)}}
+.bub{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:92%;font-size:14px}.sy{background:var(--gold);color:#000}.us{background:var(--tint);margin-left:auto}.as{background:var(--card);border:1px solid var(--line);min-height:44px}
+.ln{height:8px;border-radius:4px;background:var(--mut);opacity:0;margin:6px 0}.on .ln{animation:fade .4s forwards;animation-delay:calc(var(--i)*.35s + .5s)}.ln.g{background:var(--good)}
+.on .pq i{animation:grow 1s forwards;animation-delay:.3s}
+.tl{position:relative;height:26px;background:var(--tint);border-radius:6px;margin:6px 0;overflow:hidden}
+.sg{position:absolute;top:3px;height:20px;left:var(--s);width:0;border-radius:4px}.on .sg{animation:gw .6s forwards;animation-delay:var(--d)}@keyframes gw{to{width:var(--w)}}
+.sg.a{background:var(--acc)}.sg.b{background:var(--gold)}
+.vd{display:flex;gap:4px;height:44px;padding:4px}.sc{flex:1;background:var(--card);border:1px solid var(--line);border-radius:4px;text-align:center;line-height:34px;opacity:0;font-style:normal}
+.on .sc{animation:fade .3s forwards;animation-delay:calc(var(--i)*.3s)}.ph{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);left:0}.on .ph{animation:phm 3s linear forwards}@keyframes phm{to{left:100%}}
+.timer{height:8px;background:var(--tint);border-radius:5px;overflow:hidden}.timer i{display:block;height:100%;width:100%;background:var(--gold)}
+.on .ag{animation:glow 2s ease-in-out infinite}
+</style></head><body>
+
+<section class="s" id="s1"><div class="title"><i class="pt" style="left:3%;animation-delay:0.0s;width:6px;height:6px"></i><i class="pt" style="left:11%;animation-delay:0.7s;width:10px;height:10px"></i><i class="pt" style="left:19%;animation-delay:1.4s;width:14px;height:14px"></i><i class="pt" style="left:27%;animation-delay:2.1s;width:6px;height:6px"></i><i class="pt" style="left:35%;animation-delay:2.8s;width:10px;height:10px"></i><i class="pt" style="left:43%;animation-delay:3.5s;width:14px;height:14px"></i><i class="pt" style="left:51%;animation-delay:4.2s;width:6px;height:6px"></i><i class="pt" style="left:59%;animation-delay:4.9s;width:10px;height:10px"></i><i class="pt" style="left:67%;animation-delay:5.6s;width:14px;height:14px"></i><i class="pt" style="left:75%;animation-delay:0.3s;width:6px;height:6px"></i><i class="pt" style="left:83%;animation-delay:1.0s;width:10px;height:10px"></i><i class="pt" style="left:91%;animation-delay:1.7s;width:14px;height:14px"></i><i class="pt" style="left:3%;animation-delay:2.4s;width:6px;height:6px"></i><i class="pt" style="left:11%;animation-delay:3.1s;width:10px;height:10px"></i>
+<div class="chip fl" style="align-self:flex-start;margin-bottom:12px">Exam AI-901 · AI concepts</div>
+<h1>AI-901</h1><h2>Microsoft Azure AI Fundamentals</h2>
+<p style="font-size:18px;color:#cadcfc">Animated concepts, examples and exercises. Use ← → keys, the buttons, or swipe.</p></div></section>
+
+<section class="s" id="s2"><h2>Concept map</h2><p class="mut">Tap a topic to jump to its animated lesson.</p>
+<div class="row" style="margin-top:14px"><button class="chip" data-go="2">Responsible AI</button><button class="chip" data-go="3">Fairness</button><button class="chip" data-go="4">Privacy &amp; safety</button><button class="chip" data-go="5">How generative AI works</button><button class="chip" data-go="6">Context window</button><button class="chip" data-go="7">Training</button><button class="chip" data-go="8">Grounding &amp; RAG</button><button class="chip" data-go="9">Prompts</button><button class="chip" data-go="10">Models &amp; deployment</button><button class="chip" data-go="11">Model sizes</button><button class="chip" data-go="12">Parameters</button><button class="chip" data-go="13">Text analysis</button><button class="chip" data-go="14">Speech</button><button class="chip" data-go="15">Computer vision</button><button class="chip" data-go="16">Multimodal</button><button class="chip" data-go="17">Image generation</button><button class="chip" data-go="18">Information extraction</button><button class="chip" data-go="19">Audio &amp; video</button><button class="chip" data-go="20">Agentic AI</button><button class="chip" data-go="21">Multi-agent</button><button class="chip" data-go="22">🏁 Final challenge</button></div>
+<div class="card in" style="margin-top:18px;--i:1"><b>How each lesson works:</b> a short definition, a plain example, then an animation showing the idea in action. Hit ↻ Replay to run it again, and try the exercises (fairness, context window, prompts, parameters, agents) and finish with the timed challenge.</div></section>
+
+<section class="s" id="s3"><h2>Responsible AI</h2><div class="cols"><div>
+<h3>Definition</h3><p>Six principles for building AI people can trust: fairness, reliability &amp; safety, privacy &amp; security, inclusiveness, transparency, accountability.</p>
+<h3>Example</h3><p>A loan AI should treat equally qualified applicants the same (fairness), explain its decision (transparency) and have a named owner (accountability).</p></div>
+<div class="card"><div class="lbl">EXERCISE · Which principle does this scenario show?</div><div id="rq" style="font-size:18px;min-height:56px;margin:6px 0"></div><div id="rb"></div><div class="mut" id="rs">Score 0</div></div></div></section>
+
+<section class="s" id="n1"><h2>Fairness in action</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Fairness</b> means AI treats everyone equitably. Bias usually sneaks in through skewed training data.</p>
+<h3>Example</h3><p>A hiring AI trained mostly on past male hires keeps ranking men higher.</p></div>
+<div class="card"><div class="lbl">EXERCISE · Fix the biased model</div><div id="fg"></div><div id="fb" style="margin:8px 0"></div><button id="fx">⚖ Retrain on balanced data</button></div></div></section>
+<section class="s" id="n2"><h2>Privacy &amp; content safety</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Privacy &amp; security</b> protect personal data (PII). <b>Reliability &amp; safety</b> include filters that block harmful requests and outputs.</p>
+<h3>Example</h3><p>A support bot masks phone numbers before saving chats, and a content filter blocks unsafe prompts.</p></div>
+<div><div class="card"><div class="lbl">PII detection and redaction</div><p style="line-height:2.3">Call <span class="rd">Maria Cruz<s>PERSON</s></span> at <span class="rd" style="--i:1">0917-555-0142<s>PHONE</s></span> or email <span class="rd" style="--i:2">maria@mail.com<s>EMAIL</s></span>.</p></div>
+<div class="card"><div class="lbl">Content filter</div><div class="flt"><span class="shd">🛡️</span><span class="pr pass" style="top:6px">“Plan a birthday party” ✓</span><span class="pr blk" style="top:48px">“Help me hack a bank” ✕</span><span class="pr pass" style="top:90px;--dl:1.2s">“Summarize this article” ✓</span></div><p class="mut">Safe prompts pass. Harmful ones are blocked.</p></div></div></div></section>
+<section class="s" id="s4"><h2>How generative AI works</h2><div class="cols"><div>
+<h3>Definition</h3><p>Text is split into <b>tokens</b>, each turned into numbers called <b>embeddings</b> that capture meaning. A <b>transformer</b> uses attention to predict the most likely next token, again and again.</p>
+<h3>Example</h3><p>“The cat sat on the…” → the model ranks next words and picks “mat”.</p></div>
+<div class="card"><div class="lbl">1 · Tokens and 2 · embeddings</div>
+<div><span class="tc in" style="--i:0"><span class="tok">The</span><div class="vec">[0.1, 0.4]</div></span><span class="tc in" style="--i:1"><span class="tok">cat</span><div class="vec">[0.8, −0.2]</div></span><span class="tc in" style="--i:2"><span class="tok">sat</span><div class="vec">[−0.3, 0.6]</div></span><span class="tc in" style="--i:3"><span class="tok">on</span><div class="vec">[0.0, 0.9]</div></span><span class="tc in" style="--i:4"><span class="tok">the</span><div class="vec">[0.1, 0.4]</div></span></div>
+<div class="lbl in" style="--i:8">3 · Predict the next token</div><div class="pa in" style="--i:8">
+<div class="pb"><span>mat</span><u><i style="--w:62%"></i></u><b>62%</b></div><div class="pb"><span>sofa</span><u><i style="--w:21%"></i></u><b>21%</b></div><div class="pb"><span>roof</span><u><i style="--w:11%"></i></u><b>11%</b></div><div class="pb"><span>moon</span><u><i style="--w:6%"></i></u><b>6%</b></div></div></div></div></section>
+
+<section class="s" id="n3"><h2>Context window</h2><div class="cols"><div>
+<h3>Definition</h3><p>The <b>context window</b> is the maximum number of tokens (prompt + history + reply) the model can read at once. Text outside it is forgotten.</p>
+<h3>Example</h3><p>In a very long chat, the model no longer “sees” your first message, so it can’t recall your name.</p></div>
+<div class="card"><div class="lbl">EXERCISE · Shrink the window and see what is forgotten</div><p>Window <b id="cwv"></b> tokens <input id="cw" type="range" min="5" max="20" value="20"></p><div id="ctk"></div><div class="meter"><i id="cm"></i></div><p id="cmsg" style="font-size:17px;margin-top:8px"></p></div></div></section>
+<section class="s" id="n4"><h2>Training &amp; fine-tuning</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Pretraining</b> teaches a model language from huge data. <b>Fine-tuning</b> adapts it with a small, specific dataset. <b>Human feedback</b> aligns it to be helpful and safe.</p>
+<h3>Example</h3><p>A general model is fine-tuned on 500 support chats so it answers in your company’s style.</p></div>
+<div class="card"><div class="row" id="tst"><span class="chip">📚 1 Pretrain</span><span class="chip">🗂 2 Fine-tune</span><span class="chip">👍 3 Align</span></div><svg viewBox="0 0 320 150" width="100%" id="nn"></svg><p id="tls" class="mut"></p></div></div></section>
+<section class="s" id="s5"><h2>Grounding &amp; RAG</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Grounding</b> gives the model trusted data. <b>RAG</b> (retrieval-augmented generation) fetches relevant documents and adds them to the prompt. Without it, models can <b>hallucinate</b>.</p>
+<h3>Example</h3><p>Asked “What is our refund policy?”, the app first retrieves your policy PDF, then answers from it.</p></div>
+<div><div class="card"><div class="lbl bad">Without grounding</div><span class="nd" style="--i:0">❓ Question</span><span class="ar">→</span><span class="nd" style="--i:1">🧠 Model</span><span class="ar">→</span><span class="nd" style="--i:2">💬 Answer</span>
+<p class="ans bad" style="--i:2;margin-top:8px">“Within 90 days.” Invented!</p></div>
+<div class="card"><div class="lbl good">With grounding (RAG)</div><span class="nd" style="--i:3">❓ Question</span><span class="ar">→</span><span class="nd" style="--i:4">🔎 Search</span><span class="ar">→</span><span class="nd" style="--i:5">📄 Policy: 30 days</span><span class="ar">→</span><span class="nd" style="--i:6">🧠 Model</span><span class="ar">→</span><span class="nd" style="--i:7">💬 Answer</span>
+<p class="ans good" style="--i:7;margin-top:8px">“Within 30 days.” Matches the document.</p></div></div></div></section>
+
+<section class="s" id="n5"><h2>Prompts &amp; system messages</h2><div class="cols"><div>
+<h3>Definition</h3><p>The <b>system message</b> sets the model’s role, tone and rules. The <b>user prompt</b> is the task. Clear, specific prompts give better answers.</p>
+<h3>Example</h3><p>Same question, three system messages, three different styles.</p></div>
+<div><div class="card"><div class="lbl">EXERCISE · Pick a system message</div><div class="row" id="pk"><button>🏴‍☠️ Pirate</button><button>🎩 Formal</button><button>🧒 Kid-friendly</button></div><div class="bub sy" id="sy"></div><div class="bub us">Explain what a token is.</div><div class="bub as" id="as"></div></div>
+<div class="card"><div class="lbl">Vague vs specific prompt</div><div class="row"><div style="flex:1"><b class="bad">“Tell me about dogs.”</b><div class="ln" style="--i:0"></div><div class="ln" style="--i:1;width:90%"></div><div class="ln" style="--i:2;width:75%"></div><div class="ln" style="--i:3;width:85%"></div><p class="mut">Long and unfocused</p></div><div style="flex:1"><b class="good">“List 3 dog breeds for small flats, one line each.”</b><div class="ln g" style="--i:2;width:70%"></div><div class="ln g" style="--i:3;width:60%"></div><div class="ln g" style="--i:4;width:65%"></div><p class="mut">Short and useful</p></div></div></div></div></div></section>
+<section class="s" id="s6"><h2>Choosing &amp; deploying a model</h2><div class="cols"><div>
+<h3>Definition</h3><p>Pick a model by <b>capability</b> (language, multimodal, image, speech), <b>size</b> (large = broad, small = cheap and fast), <b>trade-offs</b> and <b>source</b>. Then choose how to deploy it.</p>
+<h3>Example</h3><p>Live chat needs speed, so a small model. Overnight summaries of a million tickets suit <b>Batch</b>.</p></div>
+<div class="card"><div class="lbl">Standard · pay per token, uneven traffic</div><div class="trk"><i class="dt" style="--du:4s;--dl:0s"></i><i class="dt" style="--du:4s;--dl:.7s"></i><i class="dt" style="--du:4s;--dl:2.1s"></i><i class="dt" style="--du:4s;--dl:2.4s"></i><i class="dt" style="--du:4s;--dl:3.5s"></i></div>
+<div class="lbl">Provisioned throughput · reserved lane, steady speed</div><div class="trk res"><i class="dt" style="--du:3s;--dl:0s"></i><i class="dt" style="--du:3s;--dl:.6s"></i><i class="dt" style="--du:3s;--dl:1.2s"></i><i class="dt" style="--du:3s;--dl:1.8s"></i><i class="dt" style="--du:3s;--dl:2.4s"></i></div>
+<div class="lbl">Batch · requests wait, then run together 🌙</div><div class="trk bt"><i class="dt" style="--y:3px;--dl:0s"></i><i class="dt" style="--y:9px;--dl:.1s"></i><i class="dt" style="--y:15px;--dl:.2s"></i><i class="dt" style="--y:21px;--dl:.3s"></i></div></div></div></section>
+
+<section class="s" id="n6"><h2>Model size &amp; capability</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Large models</b> handle broad, complex tasks at higher cost and latency. <b>Small models</b> are cheaper and faster for narrow jobs. Capabilities include language, <b>multimodal</b>, image, speech and embeddings.</p>
+<h3>Example</h3><p>Phone autocomplete uses a small model; contract analysis uses a large one.</p></div>
+<div><div class="card pq"><div class="row"><div style="flex:1"><b>Large model 🐘</b><div class="pb"><span>Quality</span><u><i style="--w:95%"></i></u></div><div class="pb"><span>Cost</span><u><i style="--w:90%;background:var(--bad)"></i></u></div><div class="pb"><span>Speed</span><u><i style="--w:30%;background:var(--gold)"></i></u></div></div>
+<div style="flex:1"><b>Small model 🐭</b><div class="pb"><span>Quality</span><u><i style="--w:70%"></i></u></div><div class="pb"><span>Cost</span><u><i style="--w:20%;background:var(--bad)"></i></u></div><div class="pb"><span>Speed</span><u><i style="--w:90%;background:var(--gold)"></i></u></div></div></div></div>
+<div class="card"><div class="lbl">EXERCISE · Pick the best model</div><div id="mq" style="font-size:17px;min-height:48px"></div><div id="mb"></div><div class="mut" id="ms"></div></div></div></div></section>
+<section class="s" id="s7"><h2>Configuration parameters</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Temperature</b> sets randomness. <b>Top p</b> keeps only the likeliest words. <b>Max tokens</b> caps reply length. The <b>system message</b> sets role and rules.</p>
+<h3>Example</h3><p>A FAQ bot uses low temperature for consistent answers. A story helper uses higher temperature for variety.</p></div>
+<div class="card"><div class="lbl">EXERCISE · Drag the sliders and watch “The cat sat on the…”</div>
+<p>Temperature <b id="tv"></b> <input id="tp" type="range" min=".1" max="2" step=".1" value="1"></p>
+<p>Top p <b id="pv"></b> <input id="pp" type="range" min=".1" max="1" step=".05" value="1"></p>
+<div id="br"></div>
+<p style="margin-top:8px">Max tokens <b id="mv"></b> <input id="mt" type="range" min="3" max="16" step="1" value="16"></p>
+<div class="card" style="margin:6px 0 0" id="rt"></div></div></div></section>
+
+<section class="s" id="s8"><h2>Text analysis</h2><div class="cols"><div>
+<h3>Definition</h3><p>Finds meaning in text: <b>keywords</b>, <b>entities</b> (people, places, dates, PII), <b>sentiment</b> and <b>summaries</b>.</p>
+<h3>Example</h3><p>One customer review run through four techniques, shown on the right.</p></div>
+<div class="card" id="tx" data-mode="kw"><div class="tabs row"><button data-m="kw">Keywords</button><button data-m="ent">Entities</button><button data-m="sent">Sentiment</button><button data-m="sum">Summary</button></div>
+<div class="sent-box"><span class="w ent" data-e="Person">Maria</span> from <span class="w ent" data-e="Location">Manila</span> <span class="w st pos" data-s="positive +0.9">loved</span> the <span class="w kw">pizza</span> but the <span class="w kw">delivery</span> was <span class="w st neg" data-s="negative −0.8">late</span>.</div>
+<div class="sum">Good food, late delivery.</div><p class="mut" id="to" style="margin-top:8px"></p></div></div></section>
+
+<section class="s" id="s9"><h2>Speech</h2><div class="cols"><div>
+<h3>Definition</h3><p><b>Speech to text</b> transcribes audio. <b>Text to speech</b> speaks written words. <b>Speech translation</b> converts spoken language into another.</p>
+<h3>Example</h3><p>Captions for a webinar, a navigation voice, a live Tagalog-to-English translator.</p></div>
+<div><div class="card"><div class="lbl">Speech to text</div><span class="wv"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i></span> → <span class="wd" style="--i:0">Turn</span> <span class="wd" style="--i:1">left</span> <span class="wd" style="--i:2">in</span> <span class="wd" style="--i:3">200</span> <span class="wd" style="--i:4">meters</span></div>
+<div class="card"><div class="lbl">Text to speech</div><span class="spk">🔊</span> <span class="th" style="--i:0">Your</span> <span class="th" style="--i:1">order</span> <span class="th" style="--i:2">has</span> <span class="th" style="--i:3">shipped</span></div>
+<div class="card"><div class="lbl">Speech translation</div>🎙 “Magandang umaga po” <span class="ar">→</span> <b class="ans" style="--i:3">“Good morning”</b></div></div></div></section>
+
+<section class="s" id="s10"><h2>Computer vision</h2><div class="cols"><div>
+<h3>Definition</h3><p>Lets AI understand images: <b>classification</b>, <b>object detection</b> (bounding boxes) and <b>OCR</b> (reading text in images). Multimodal models can also answer questions about a photo.</p>
+<h3>Example</h3><p>A street photo is scanned: the model boxes a car, a person and a sign, then reads the sign’s text.</p></div>
+<div class="card"><svg viewBox="0 0 360 220" width="100%" style="border-radius:8px;display:block">
+<rect width="360" height="150" fill="#9ed2ff"/><rect y="150" width="360" height="70" fill="#7fbf7a"/><rect y="165" width="360" height="50" fill="#666"/>
+<rect x="50" y="140" width="100" height="30" rx="6" fill="#d33"/><rect x="70" y="122" width="55" height="22" rx="5" fill="#a22"/><circle cx="75" cy="172" r="10" fill="#222"/><circle cx="130" cy="172" r="10" fill="#222"/>
+<circle cx="215" cy="112" r="9" fill="#f1c27d"/><rect x="207" y="122" width="16" height="36" rx="5" fill="#3a6"/><rect x="208" y="158" width="6" height="22" fill="#345"/><rect x="216" y="158" width="6" height="22" fill="#345"/>
+<rect x="308" y="100" width="4" height="80" fill="#555"/><polygon points="310,52 328,60 336,78 328,96 310,104 292,96 284,78 292,60" fill="#c22"/><text x="310" y="82" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">STOP</text>
+<rect class="bb" pathLength="1" x="282" y="48" width="56" height="60" style="--d:.8s"/><rect class="bb" pathLength="1" x="196" y="100" width="38" height="84" style="--d:1.3s"/><rect class="bb" pathLength="1" x="44" y="118" width="112" height="66" style="--d:1.7s"/>
+<rect class="bl" x="282" y="36" width="64" height="12" fill="#b07a00" style="--d:.8s"/><text class="bl" x="285" y="46" style="--d:.8s">sign 99%</text>
+<rect class="bl" x="190" y="88" width="64" height="12" fill="#b07a00" style="--d:1.3s"/><text class="bl" x="193" y="98" style="--d:1.3s">person 94%</text>
+<rect class="bl" x="44" y="106" width="64" height="12" fill="#b07a00" style="--d:1.7s"/><text class="bl" x="47" y="116" style="--d:1.7s">car 97%</text>
+<rect class="bb" pathLength="1" x="296" y="70" width="28" height="16" stroke="#fff" style="--d:3.3s"/>
+<rect class="scanl" width="360" height="5" fill="#ffb900" opacity=".9"/></svg>
+<p class="ans good" style="--i:4.5;margin-top:6px">OCR reads the sign: “STOP”</p></div></div></section>
+
+<section class="s" id="n7"><h2>Multimodal prompts</h2><div class="cols"><div>
+<h3>Definition</h3><p>A <b>multimodal</b> model accepts more than one type of input, such as an image plus a text question, and reasons over both.</p>
+<h3>Example</h3><p>Upload a fridge photo, ask “What can I cook tonight?”, and get a recipe built from what it sees.</p></div>
+<div class="card"><div class="bub us" style="--i:0">👤 What can I cook tonight?</div>
+<svg viewBox="0 0 360 190" width="100%" style="border-radius:8px;display:block;background:#e9f2f7"><rect y="172" width="360" height="8" fill="#9ab"/>
+<ellipse cx="45" cy="150" rx="12" ry="15" fill="#f5e6c8"/><ellipse cx="70" cy="150" rx="12" ry="15" fill="#f5e6c8"/><ellipse cx="58" cy="128" rx="12" ry="15" fill="#f5e6c8"/>
+<circle cx="140" cy="154" r="16" fill="#d33"/><circle cx="172" cy="156" r="15" fill="#c22"/><polygon points="215,172 275,172 275,140" fill="#f2c230"/>
+<rect x="300" y="110" width="36" height="62" fill="#fff" stroke="#99a"/><polygon points="300,110 318,95 336,110" fill="#dde"/>
+<rect class="bb" pathLength="1" x="28" y="108" width="62" height="62" style="--d:1s"/><rect class="bb" pathLength="1" x="120" y="134" width="68" height="40" style="--d:1.5s"/><rect class="bb" pathLength="1" x="212" y="136" width="66" height="38" style="--d:2s"/><rect class="bb" pathLength="1" x="296" y="92" width="44" height="82" style="--d:2.5s"/>
+<rect class="bl" x="28" y="96" width="50" height="12" fill="#b07a00" style="--d:1s"/><text class="bl" x="31" y="106" style="--d:1s">eggs</text><rect class="bl" x="120" y="122" width="62" height="12" fill="#b07a00" style="--d:1.5s"/><text class="bl" x="123" y="132" style="--d:1.5s">tomatoes</text>
+<rect class="bl" x="212" y="124" width="50" height="12" fill="#b07a00" style="--d:2s"/><text class="bl" x="215" y="134" style="--d:2s">cheese</text><rect class="bl" x="296" y="80" width="42" height="12" fill="#b07a00" style="--d:2.5s"/><text class="bl" x="299" y="90" style="--d:2.5s">milk</text>
+<rect class="scanl" width="360" height="5" fill="#ffb900"/></svg>
+<div class="bub as ans" style="--i:5;margin-top:8px">🍳 Make a tomato-and-cheese omelet! It uses your eggs, tomatoes and cheese, and the milk makes it fluffy.</div></div></div></section>
+<section class="s" id="s11"><h2>Image generation</h2><div class="cols"><div>
+<h3>Definition</h3><p>Text-to-image models start from random noise and remove it step by step until the picture matches your prompt (diffusion).</p>
+<h3>Example</h3><p>Prompt: “a sunset over green hills” becomes a brand-new picture.</p></div>
+<div class="card"><div class="lbl">Prompt: “a sunset over green hills”</div><div style="position:relative"><svg id="ig" viewBox="0 0 360 220" width="100%" style="display:block;border-radius:8px">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3b8c"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ffd27a"/></linearGradient><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/></filter></defs>
+<rect width="360" height="220" fill="url(#sk)"/><circle cx="230" cy="125" r="32" fill="#fff3b0"/><path d="M0 150 Q90 100 180 150 T360 140 V220 H0Z" fill="#2f7d4a"/><path d="M0 175 Q110 135 220 180 T360 170 V220 H0Z" fill="#1f5c36"/>
+<rect id="nr" width="360" height="220" filter="url(#nz)" opacity="1"/></svg></div><p class="mut" id="stp">Denoising step 0 / 20</p></div></div></section>
+
+<section class="s" id="s12"><h2>Information extraction</h2><div class="cols"><div>
+<h3>Definition</h3><p>Turns documents, images, audio and video into <b>structured data</b> (fields, tables, transcripts). Azure Content Understanding handles all of these in one service.</p>
+<h3>Example</h3><p>A receipt photo is scanned and becomes clean fields your app can store.</p></div>
+<div><div class="rc"><div class="rscan"></div><div class="f" style="--d:.8s"><b>FRESH MART</b></div><div class="f" style="--d:1.3s"><span>Date</span><span>03 Dec 2026</span></div><div><span>Milk</span><span>₱120</span></div><div><span>Bread</span><span>₱85</span></div><div><span>Eggs</span><span>₱150</span></div><div class="f" style="--d:2.4s"><b>TOTAL</b><b>₱355</b></div></div>
+<div class="js"><div style="--d:1s">{ "store": "Fresh Mart",</div><div style="--d:1.5s">&nbsp;&nbsp;"date": "2026-12-03",</div><div style="--d:2.6s">&nbsp;&nbsp;"total": 355 }</div></div></div></div></section>
+
+<section class="s" id="n8"><h2>Audio &amp; video extraction</h2><div class="cols"><div>
+<h3>Definition</h3><p>Extraction also works on <b>audio</b> (transcripts, speakers, summaries) and <b>video</b> (scenes, key moments, chapters), turning recordings into searchable data.</p>
+<h3>Example</h3><p>A call recording becomes a transcript with speakers and a one-line summary.</p></div>
+<div><div class="card"><div class="lbl">Call recording</div><span class="wv"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></span>
+<div class="tl"><i class="sg a" style="--s:0%;--w:30%;--d:.3s"></i><i class="sg b" style="--s:30%;--w:25%;--d:1s"></i><i class="sg a" style="--s:55%;--w:25%;--d:1.7s"></i><i class="sg b" style="--s:80%;--w:20%;--d:2.4s"></i></div>
+<div class="ans" style="--i:1">🔵 Agent: “How can I help?”</div><div class="ans" style="--i:2">🟠 Caller: “My order is late.”</div><div class="ans good" style="--i:4">Summary: late-order complaint, refund offered.</div></div>
+<div class="card"><div class="lbl">Lecture video</div><div class="tl vd"><i class="sc" style="--i:0">🎬</i><i class="sc" style="--i:1">📊</i><i class="sc" style="--i:2">🧑‍🏫</i><i class="sc" style="--i:3">📈</i><i class="sc" style="--i:4">❓</i><i class="sc" style="--i:5">🏁</i><b class="ph"></b></div><div class="ans good" style="--i:5">⭐ Key moment 2:10: “Transformers explained”</div></div></div></div></section>
+<section class="s" id="s13"><h2>Agentic AI</h2><div class="cols"><div>
+<h3>Definition</h3><p>An <b>agent</b> = model + instructions + tools. It plans steps, calls tools and acts toward a goal. Humans approve risky actions.</p>
+<h3>Example</h3><p>A travel agent finds flights, compares prices, then asks you before paying.</p></div>
+<div class="card"><div class="lbl">EXERCISE · You are the human in the loop</div><div id="ag"></div><div id="ab" style="margin-top:6px"></div></div></div></section>
+
+<section class="s" id="n9"><h2>Multi-agent systems</h2><div class="cols"><div>
+<h3>Definition</h3><p>In a <b>multi-agent</b> solution an orchestrator splits a goal and hands parts to specialist agents, which work in parallel and report back. Humans still approve risky steps.</p>
+<h3>Example</h3><p>A trip planner delegates to flight, hotel and budget agents, then asks you to approve.</p></div>
+<div class="card"><svg viewBox="0 0 360 250" width="100%">
+<g stroke="var(--line)" stroke-width="2"><line x1="180" y1="120" x2="60" y2="55"/><line x1="180" y1="120" x2="300" y2="55"/><line x1="180" y1="120" x2="60" y2="195"/><line x1="180" y1="120" x2="300" y2="195"/></g>
+<g class="ag"><circle cx="180" cy="120" r="30" fill="var(--acc)"/><text x="180" y="126" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Planner</text></g>
+<g fill="var(--card)" stroke="var(--acc)" stroke-width="2"><circle cx="60" cy="55" r="24"/><circle cx="300" cy="55" r="24"/><circle cx="60" cy="195" r="24"/><circle cx="300" cy="195" r="24" stroke="var(--gold)"/></g>
+<g font-size="22" text-anchor="middle"><text x="60" y="63">✈️</text><text x="300" y="63">🏨</text><text x="60" y="203">💰</text><text x="300" y="203">🧑</text></g>
+<g font-size="11" fill="var(--fg)" text-anchor="middle"><text x="60" y="92">Flights</text><text x="300" y="92">Hotels</text><text x="60" y="232">Budget</text><text x="300" y="232">You approve</text></g>
+<circle r="5" fill="#ffb900"><animateMotion dur="2.4s" repeatCount="indefinite" path="M180,120 L60,55"/></circle><circle r="5" fill="#ffb900"><animateMotion dur="2.4s" begin=".4s" repeatCount="indefinite" path="M180,120 L300,55"/></circle><circle r="5" fill="#ffb900"><animateMotion dur="2.4s" begin=".8s" repeatCount="indefinite" path="M180,120 L60,195"/></circle>
+<circle r="5" fill="#2ecc71"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M60,55 L180,120"/></circle><circle r="5" fill="#2ecc71"><animateMotion dur="2.4s" begin="1.6s" repeatCount="indefinite" path="M300,55 L180,120"/></circle><circle r="5" fill="#2ecc71"><animateMotion dur="2.4s" begin="2s" repeatCount="indefinite" path="M60,195 L180,120"/></circle>
+<circle r="5" fill="#ff6b6b"><animateMotion dur="2.4s" begin="2.4s" repeatCount="indefinite" path="M180,120 L300,195"/></circle></svg>
+<p class="mut">Gold = tasks sent out · green = results returned · red = request for human approval</p></div></div></section>
+<section class="s" id="n10"><h2>Final challenge 🏁</h2><div class="card"><div class="timer"><i id="tm"></i></div><div id="fq" style="font-size:19px;min-height:64px;margin:8px 0"></div><div id="fo"></div><div class="mut" id="fs"></div></div><p class="mut">12 mixed questions · 20 seconds each · build a streak 🔥</p></section>
+<section class="s" id="s14"><h2>Key takeaways</h2><div style="margin-top:14px;font-size:20px">
+<p class="ck" style="--i:0;font-size:20px">✅ Match every scenario to one of the six responsible AI principles</p>
+<p class="ck" style="--i:1;font-size:20px">✅ Tokens → embeddings → next-token prediction; ground with RAG</p>
+<p class="ck" style="--i:2;font-size:20px">✅ Choose size, capability and deployment to fit the job</p>
+<p class="ck" style="--i:3;font-size:20px">✅ Know the workloads: text, speech, vision, image generation, extraction, agents</p></div>
+<p class="ck" style="--i:4;font-size:20px">✅ Explain how context windows, training and prompts shape a model’s answers</p>
+<p class="ck" style="--i:5;font-size:20px">✅ Spot bias, protect PII and apply content filters</p>
+<p class="ck" style="--i:6;font-size:20px">✅ Use multimodal, audio, video and multi-agent solutions with a human in the loop</p>
+<p class="mut">Source: Microsoft Learn study guide for Exam AI-901 (skills measured as of April 15, 2026).</p></section>
+
+<div class="nav"><button id="pv_">←</button><span class="ct" id="ct"></span><button id="rp">↻ Replay</button><button id="nx">→</button></div>
+<button id="thm" title="Toggle theme">◐</button>
+<script>
+const $=s=>document.querySelector(s),S=[...document.querySelectorAll('.s')];let cur=0,TM=[];
+const T=(f,ms)=>TM.push(setTimeout(f,ms)),clr=()=>{TM.forEach(clearTimeout);TM=[]};
+const I={};
+function go(n){n=Math.max(0,Math.min(S.length-1,n));clr();S[cur].classList.remove('act','on');cur=n;const s=S[cur];s.classList.add('act');void s.offsetWidth;s.classList.add('on');s.scrollTop=0;$('#ct').textContent=(cur+1)+' / '+S.length;try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}(I[s.id]||(()=>{}))()}
+$('#pv_').onclick=()=>go(cur-1);$('#nx').onclick=()=>go(cur+1);$('#rp').onclick=()=>go(cur);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'||e.key===' ')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let x0=null;document.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});document.addEventListener('touchend',e=>{if(x0===null||e.target.closest('input'))return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>70)go(cur+(d<0?1:-1));x0=null});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#thm').onclick=()=>{const r=document.documentElement,d=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+// Responsible AI exercise
+I.s3=()=>{const P=['Fairness','Reliability & safety','Privacy & security','Inclusiveness','Transparency','Accountability'],sc=[["A hiring AI scores men higher than equally skilled women.",0],["A self-driving system stays safe even when sensors give odd readings.",1],["A clinic chatbot encrypts the patient names it stores.",2],["An app adds captions and screen-reader support.",3],["A bank explains why its AI declined a loan.",4],["A company names an owner who answers for its AI’s mistakes.",5]];let i=0,pts=0;const q=$('#rq'),bs=$('#rb'),so=$('#rs');so.textContent='Score 0';
+function show(){bs.innerHTML='';if(i>=sc.length){if(pts>=5)confetti();q.textContent='Done! You scored '+pts+' / '+sc.length+'. Press ↻ Replay to try again.';return}
+q.textContent=sc[i][0];q.style.animation='none';void q.offsetWidth;q.style.animation='in .5s';let lock=false;
+P.forEach((n,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=n;b.onclick=()=>{if(lock)return;lock=true;const ok=k===sc[i][1];b.classList.add(ok?'ok':'no');if(!ok)bs.children[sc[i][1]].classList.add('ok');else pts++;so.textContent='Score '+pts;T(()=>{i++;show()},1300)};bs.appendChild(b)})}show()};
+// Parameters exercise
+I.s7=()=>{const W=['mat','sofa','roof','moon','fridge'],L=[3.2,2.4,1.5,.6,-.4],R="Our refund policy lets you return any item within thirty days of purchase with your receipt.".split(' ');
+const t=$('#tp'),pp=$('#pp'),mt=$('#mt');function u(){const Tm=+t.value,Pp=+pp.value,M=+mt.value;$('#tv').textContent=Tm.toFixed(1);$('#pv').textContent=Pp.toFixed(2);$('#mv').textContent=M;
+const e=L.map(x=>Math.exp(x/Tm)),s=e.reduce((a,b)=>a+b),p=e.map(x=>x/s);let c=0;const k=p.map(x=>{const r=c<Pp;c+=x;return r});
+$('#br').innerHTML=W.map((w,i)=>`<div class="pb ${k[i]?'':'off'}"><span>${w}</span><u><i style="width:${p[i]*100}%"></i></u><b>${Math.round(p[i]*100)}%</b></div>`).join('');
+$('#rt').innerHTML=R.slice(0,M).join(' ')+(M<R.length?' <span class="bad">… cut off!</span>':' <span class="good">✓ complete</span>')}
+[t,pp,mt].forEach(x=>x.oninput=u);u()};
+// Text analysis
+I.s8=()=>{const tx=$('#tx'),O={kw:'Keywords: pizza, delivery',ent:'Entities: Maria → Person · Manila → Location',sent:'Sentiment: mixed (loved = positive, late = negative)',sum:'Summary: Good food, late delivery.'},M=['kw','ent','sent','sum'];
+function set(m){tx.dataset.mode=m;$('#to').textContent=O[m];tx.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('a',b.dataset.m===m))}
+tx.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{clr();set(b.dataset.m)});M.forEach((m,i)=>T(()=>set(m),i*2800));};
+// Image generation
+I.s11=()=>{const nr=$('#nr'),sv=$('#ig');for(let i=0;i<=20;i++)T(()=>{nr.setAttribute('opacity',(1-i/20)*.9);sv.style.filter='blur('+((20-i)*.9)+'px)';$('#stp').textContent='Denoising step '+i+' / 20'+(i===20?' · done!':'')},i*230)};
+// Agent exercise
+I.s13=()=>{const st=[['🎯','Goal: book the cheapest flight to Cebu'],['🗺️','Plan: search, compare, then ask the user'],['🔧','Tool call: search_flights()'],['🔧','Tool call: compare_prices() → ₱3,200'],['✋','Needs approval: pay ₱3,200?'],['✅','Book flight and email receipt']],box=$('#ag'),ab=$('#ab');ab.innerHTML='';
+box.innerHTML=st.map(s=>`<div class="stp"><span>${s[0]}</span><span>${s[1]}</span></div>`).join('');const el=[...box.children];
+function run(i){if(i>=el.length)return;el[i].classList.add('lit');if(i===4){ab.innerHTML='<button id="ap">Approve</button> <button id="dn">Deny</button>';$('#ap').onclick=()=>{ab.innerHTML='';el[4].className='stp done';run(5)};$('#dn').onclick=()=>{ab.innerHTML='';el[4].className='stp stop';el[5].querySelector('span:last-child').textContent='Stopped: the human kept control';el[5].className='stp stop'};return}
+T(()=>{el[i].className='stp done';run(i+1)},900)}
+T(()=>run(0),300)};
+
+function confetti(){for(let i=0;i<60;i++){const e=document.createElement('i');e.className='cf';e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360},85%,55%);animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+function runQuiz(c){let i=0,pts=0,st=0;
+function show(){c.b.innerHTML='';const n=c.list.length;if(i>=n){c.q.textContent='Finished! '+pts+' / '+n+(pts>=n*.75?' 🏆':' 💪');if(pts>=n*.75)confetti();c.s.textContent='Press ↻ Replay to try again';if(c.t){c.t.style.transition='none';c.t.style.width='0'}return}
+const it=c.list[i];c.q.textContent=(i+1)+' / '+n+'   '+it[0];c.q.style.animation='none';void c.q.offsetWidth;c.q.style.animation='in .5s';let lock=false,tm;
+function fin(k){if(lock)return;lock=true;clearTimeout(tm);const ok=k===it[2];if(ok){pts++;st++}else st=0;if(k>=0)c.b.children[k].classList.add(ok?'ok':'no');c.b.children[it[2]].classList.add('ok');c.s.textContent='Score '+pts+(st>1?' · 🔥 streak '+st:'')+(k<0?' · time’s up!':'');TM.push(setTimeout(()=>{i++;show()},1300))}
+it[1].forEach((o,k)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>fin(k);c.b.appendChild(b)});
+if(c.t){c.t.style.transition='none';c.t.style.width='100%';void c.t.offsetWidth;c.t.style.transition='width '+c.time+'s linear';c.t.style.width='0';tm=setTimeout(()=>fin(-1),c.time*1000);TM.push(tm)}}
+c.s.textContent='Score 0';show()}
+I.n1=()=>{const g=$('#fg'),f=$('#fb'),bt=$('#fx');let bal=false;
+g.innerHTML=['A','B'].map(k=>`<div class="lbl">Group ${k} applicants (10)</div><div id="d${k}">${'<i class="dd"></i>'.repeat(10)}</div><div class="pb"><u><i id="b${k}"></i></u><b id="p${k}"></b></div>`).join('');
+function draw(){const a=bal?{A:6,B:6}:{A:8,B:3};['A','B'].forEach(k=>{[...$('#d'+k).children].forEach((d,j)=>{d.className='dd';TM.push(setTimeout(()=>d.classList.add(j<a[k]?'ap':'rj'),80+j*70))});$('#b'+k).style.width=a[k]*10+'%';$('#p'+k).textContent=a[k]*10+'%'});
+const gap=Math.abs(a.A-a.B)*10;f.innerHTML=gap?'<span class="bad">Approval gap: '+gap+' points. The model is biased.</span>':'<span class="good">Gap: 0 points. Approval rates match.</span>';bt.textContent=bal?'↩ Show the biased model':'⚖ Retrain on balanced data'}
+bt.onclick=()=>{bal=!bal;draw()};draw()};
+I.n3=()=>{const W=['My','name','is','Maria','.','I','live','in','Manila','.','Book','a','flight','to','Cebu','.','Who','am','I','?'],c=$('#cw'),box=$('#ctk');box.innerHTML=W.map((w,i)=>`<span class="tk" style="animation:in .4s both;animation-delay:${i*40}ms">${w}</span>`).join('');
+function u(){const N=+c.value;$('#cwv').textContent=N;[...box.children].forEach((e,i)=>e.classList.toggle('gone',i<20-N));$('#cm').style.width=N/20*100+'%';$('#cmsg').innerHTML=(20-N)<=3?'🤖 “You are <b>Maria</b>.” <span class="good">✓ remembered</span>':'🤖 “Sorry, I can’t see your name.” <span class="bad">✗ forgotten</span>'}
+c.oninput=()=>{clr();u()};c.value=20;u();for(let k=19;k>=7;k--)T(()=>{c.value=k;u()},900+(19-k)*380)};
+I.n4=()=>{const L=[3,4,4,2],xs=[40,125,210,290];let e='',n='';const pos=L.map((c,i)=>Array.from({length:c},(_,j)=>[xs[i],75+(j-(c-1)/2)*34]));
+pos.forEach((l,i)=>i&&l.forEach(b=>pos[i-1].forEach(a=>e+=`<line class="ed" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)));
+pos.flat().forEach((p,k)=>n+=`<circle class="nn" cx="${p[0]}" cy="${p[1]}" r="9" style="animation-delay:${(k%5)*.25}s"/>`);$('#nn').innerHTML=e+n;
+const ch=[...$('#tst').children],msg=['Pretraining: learning language from trillions of tokens… loss 4.2','Fine-tuning: adapting to 500 support chats… loss 1.4','Alignment: humans rank answers 👍👎 so responses get safer and more helpful'];
+function st(i){ch.forEach((c,k)=>{c.style.background=k===i?'var(--acc)':'';c.style.color=k===i?'#fff':''});$('#tls').textContent=msg[i];$('#nn').style.setProperty('--sp',[1.2,.8,.5][i]+'s')}
+[0,1,2].forEach(i=>T(()=>st(i),i*3200));T(()=>go(cur),10000)};
+I.n5=()=>{const P=[['System: You are a friendly pirate. Keep it short.','Arr! A token be a wee piece o’ text, matey, like a word or part o’ one.'],['System: You are a formal assistant. Be precise.','A token is a unit of text, such as a word or word fragment, that the model processes.'],['System: You explain things to a 7-year-old.','A token is like a Lego piece for words. The AI snaps lots of them together to read and write!']],bs=[...$('#pk').children];
+function set(k){clr();bs.forEach((b,j)=>{b.style.background=j===k?'var(--acc)':'';b.style.color=j===k?'#fff':''});$('#sy').textContent=P[k][0];const el=$('#as');el.textContent='';[...P[k][1]].forEach((c,i)=>T(()=>el.textContent+=c,300+i*25))}
+bs.forEach((b,k)=>b.onclick=()=>set(k));set(0)};
+I.n6=()=>runQuiz({q:$('#mq'),b:$('#mb'),s:$('#ms'),list:[
+['Fix spelling on a phone keyboard instantly.',['Small model','Large model','Multimodal model','Image generator'],0],
+['Analyze a 40-page legal contract.',['Small model','Large model','Speech model','Image generator'],1],
+['Describe what is in a photo a user uploads.',['Small model','Speech model','Multimodal model','Batch deployment'],2],
+['Create a poster from a text idea.',['Large chat model','Image generation model','Speech model','Embeddings'],1],
+['Turn a recorded interview into text.',['Speech model','Image generator','Small chat model','OCR'],0]]});
+I.n10=()=>runQuiz({q:$('#fq'),b:$('#fo'),s:$('#fs'),t:$('#tm'),time:20,list:[
+['A hiring AI scores men higher than equally skilled women. Which principle is at risk?',['Fairness','Transparency','Inclusiveness','Accountability'],0],
+['A bot invents a refund policy. What is the best fix?',['Raise temperature','Ground it with RAG','Shrink the context window','Use batch'],1],
+['What does a language model repeatedly predict?',['The next token','The next image','The user’s intent','The embedding size'],0],
+['Summarizing 2 million records overnight, nobody waiting. Best deployment?',['Standard','Provisioned throughput','Batch','Real-time chat'],2],
+['Answers are cut off mid-sentence. Which setting is too low?',['Temperature','Top p','Max tokens','Penalties'],2],
+['Which technique marks “Manila” as a Location?',['Keyword extraction','Entity detection','Sentiment analysis','Summarization'],1],
+['A webinar needs live captions for deaf users. Which capability?',['Speech synthesis','Speech recognition','Speech translation','OCR'],1],
+['Which feature draws bounding boxes around cars in a photo?',['Object detection','OCR','Image generation','Embeddings'],0],
+['Upload a fridge photo and ask what to cook. Which model do you need?',['Small text model','Multimodal model','Speech model','Batch model'],1],
+['Fields from a scanned invoice become structured data. Which workload?',['Information extraction','Image generation','Speech','Sentiment analysis'],0],
+['An AI books a flight and must ask before paying. Which safeguard?',['Higher temperature','Human approval','Larger context','Fine-tuning'],1],
+['A chat forgets your name from 40 messages ago. Why?',['Context window limit','Low temperature','Penalties','Batch deployment'],0]]});
+const EX={s3:['A health chatbot adds “I’m not a doctor” notes (transparency)','Face unlock is tested on all skin tones (fairness)','A card number is masked in logs (privacy)'],
+n1:['Voice assistants that misunderstand some accents','A loan model that favors certain postcodes','Photo tools that work worse on darker skin'],
+n2:['A chatbot masks card numbers before saving chats','A kids’ app blocks violent text and images','An HR tool hides names to protect privacy'],
+s4:['“Unhappiness” splits into un + happi + ness','Autocomplete on your phone keyboard','A chatbot continuing your sentence'],
+n3:['A chat forgets your first message after a very long conversation','A 300-page PDF is too long for one request','Summarizing in chunks to stay under the limit'],
+n4:['Pretrain on web text, then fine-tune on your company’s support replies','Human reviewers rank answers to teach better behavior','A small model fine-tuned to write product descriptions'],
+s5:['A bank bot answers from today’s interest-rate sheet','A school helper searches the student handbook first','An HR bot cites the leave policy it retrieved'],
+n5:['“You are a math tutor. Never give the final answer.”','Few-shot: show two sample summaries, then ask for a third','Specific beats vague: “3 bullets, under 15 words each”'],
+s6:['Standard: a student chatbot with random traffic','Provisioned: a hospital portal needing steady speed','Batch: tagging 5 million old photos overnight'],
+n6:['Small: on-device autocomplete','Large: legal contract analysis','Multimodal: describe a photo or read a chart'],
+s7:['Temperature 0: a bot repeating the same safe answer','Temperature 1+: brainstorming slogans','Max tokens 50: a push-notification writer'],
+s8:['Entity detection hides names and phone numbers in transcripts','Sentiment on tweets about a product launch','Summarizing a 20-page report into 3 bullets'],
+s9:['Meeting transcripts and captions','A GPS voice reading directions','Live translation at an international conference'],
+s10:['Self-checkout counts items','A farm drone spots damaged crops','A phone scans a printed menu and reads the text'],
+n7:['A plant photo: “Does it need water?”','A chart screenshot: “What is the trend?”','A broken bike chain: “How do I fix this?”'],
+s11:['Marketing images from a text idea','Concept art for a game level','Editing a photo by describing the change'],
+s12:['Invoice → vendor, amount, due date','Business card photo → contact details','Insurance form → structured claim record'],
+n8:['Call-center recordings → transcripts, speakers, summary','Lecture videos → chapters and key moments','Meeting recordings → action items'],
+s13:['A support agent looks up an order, refunds it and emails you','A coding agent runs tests and fixes failures','An IT agent resets a password after verifying identity'],
+n9:['A planner hands tasks to flight, hotel and budget agents','A research team: searcher, reader and writer agents','Each agent has a role; a human approves the last step']};
+Object.entries(EX).forEach(([id,l])=>{const d=document.querySelector('#'+id+' .cols>div');if(d)d.insertAdjacentHTML('beforeend','<h3>More examples</h3><ul class="more">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ul>')});
+go(Math.max(0,Math.min(S.length-1,(parseInt((location.hash||'').replace('#s',''))||1)-1)));
+</script></body></html>
